@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  --color-iosBlue: #0A84FF;
+  --color-iosGreen: #30D158;
+  --color-iosAmber: #FF9F0A;
+  --color-iosRed: #FF453A;
+  --color-iosPurple: #BF5AF2;
+  --color-iosTeal: #64D2FF;
+  --shadow-ios-card: 0 4px 20px -4px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-ios-card-dark: 0 8px 24px -6px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(255, 255, 255, 0.04);
+  --shadow-ios-float: 0 12px 30px -6px rgba(10, 132, 255, 0.42);
+}
+
+:root {
+  --bg-canvas: #F2F2F7;
+  --bg-elevated: #FFFFFF;
+  --bg-secondary: #E5E5EA;
+  --text-primary: #000000;
+  --text-secondary: #6E6E73;
+  --border-hairline: rgba(60, 60, 67, 0.14);
+  --glass-bg: rgba(242, 242, 247, 0.82);
+}
+
+html.dark {
+  --bg-canvas: #000000;
+  --bg-elevated: #1C1C1E;
+  --bg-secondary: #2C2C2E;
+  --text-primary: #FFFFFF;
+  --text-secondary: #98989D;
+  --border-hairline: rgba(84, 84, 88, 0.36);
+  --glass-bg: rgba(28, 28, 30, 0.78);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 96px);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
+}
+
+.ios-glass-header {
+  background-color: var(--glass-bg);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.ios-surface {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+}
+
+.ios-pill-surface {
+  background-color: var(--bg-secondary);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal {
+  animation: modalSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toastPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.animate-toast {
+  animation: toastPop 0.2s ease-out forwards;
+}

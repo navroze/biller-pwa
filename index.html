@@ -6,291 +6,1808 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Biller" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0A84FF" />
   <title>Biller — Smart Subscription Radar</title>
+
+  <!-- Inter Font & Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    // Configure Tailwind to use class-based dark mode toggled by our theme controller
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            iosBlue: '#0A84FF',
+            iosGreen: '#30D158',
+            iosAmber: '#FF9F0A',
+            iosRed: '#FF453A',
+            iosPurple: '#BF5AF2',
+            iosTeal: '#64D2FF',
+          },
+          boxShadow: {
+            'ios-card': '0 4px 20px -4px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04)',
+            'ios-card-dark': '0 8px 24px -6px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(255, 255, 255, 0.04)',
+            'ios-float': '0 12px 30px -6px rgba(10, 132, 255, 0.42)',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --panel-2: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.18);
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 14px;
+      --bg-canvas: #F2F2F7;
+      --bg-elevated: #FFFFFF;
+      --bg-secondary: #E5E5EA;
+      --text-primary: #000000;
+      --text-secondary: #6E6E73;
+      --border-hairline: rgba(60, 60, 67, 0.14);
+      --glass-bg: rgba(242, 242, 247, 0.82);
     }
 
-    body.light {
-      --bg: #f1f5f9;
-      --panel: #ffffff;
-      --panel-2: #e2e8f0;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: rgba(15, 23, 42, 0.12);
+    html.dark {
+      --bg-canvas: #000000;
+      --bg-elevated: #1C1C1E;
+      --bg-secondary: #2C2C2E;
+      --text-primary: #FFFFFF;
+      --text-secondary: #98989D;
+      --border-hairline: rgba(84, 84, 88, 0.36);
+      --glass-bg: rgba(28, 28, 30, 0.78);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 32px);
-      line-height: 1.45;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 96px);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
     }
 
-    .wrap {
-      max-width: 820px;
-      margin: 0 auto;
+    .ios-glass-header {
+      background-color: var(--glass-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border-hairline);
     }
 
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 18px 0 12px;
+    .ios-surface {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
     }
 
-    h1 {
-      margin: 0;
-      font-size: 1.6rem;
-      letter-spacing: -0.02em;
+    .ios-pill-surface {
+      background-color: var(--bg-secondary);
     }
 
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 2px;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button, input, select {
-      font: inherit;
-      color: var(--text);
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: transform 0.08s ease, opacity 0.15s ease;
-    }
-
-    button:active { transform: scale(0.98); }
-
-    button.primary {
-      background: var(--accent);
-      color: #062033;
-      border-color: transparent;
-    }
-
-    button.danger {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-
-    body.light button.danger {
-      color: #b91c1c;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin: 14px 0;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .stat-value {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .rates-bar, .sync-bar, .form-grid {
-      display: grid;
-      gap: 10px;
-    }
-
-    .rates-bar {
-      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-      margin-top: 10px;
-    }
-
-    .form-grid {
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    }
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .sub-list {
-      display: grid;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .sub-item {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-
-    .sub-name {
-      font-weight: 700;
-      font-size: 1.02rem;
-    }
-
-    .sub-meta {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 3px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      margin-left: 6px;
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-    }
-
-    .badge.trial {
-      background: rgba(245, 158, 11, 0.18);
-      color: var(--warn);
-    }
-
-    .sub-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .status-note {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.72);
+    .no-scrollbar::-webkit-scrollbar {
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
-    .modal-backdrop.open { display: flex; }
+    @keyframes modalSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
 
-    .modal {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      max-width: 380px;
-      width: 100%;
+    .animate-modal {
+      animation: modalSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes toastPop {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 10px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    .animate-toast {
+      animation: toastPop 0.2s ease-out forwards;
     }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Biller</h1>
-        <div class="subtitle">Smart Subscription Radar · CAD Rollups &amp; iCloud JSON Sync</div>
-      </div>
-      <div class="toolbar">
-        <button type="button" id="themeBtn">Toggle Theme</button>
-        <button type="button" id="exportJsonBtn">Export JSON</button>
-        <button type="button" id="importJsonBtn">Import JSON</button>
-        <input type="file" id="jsonFileInput" accept=".json,application/json" hidden />
-      </div>
-    </header>
 
-    <section class="stats">
-      <div class="card">
-        <div class="stat-label">Monthly Total (CAD)</div>
-        <div class="stat-value" id="monthlyCad">$0.00 CAD</div>
+<body class="min-h-screen antialiased selection:bg-iosBlue/20">
+  <!-- Sticky Top iOS Navigation Bar -->
+  <header class="ios-glass-header sticky top-0 z-30 w-full">
+    <div class="max-w-2xl mx-auto px-4 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-iosBlue to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <!-- Custom App Icon SVG -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight truncate">Biller</h1>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-iosBlue/15 text-iosBlue">CAD</span>
+          </div>
+          <p id="theme-mode-subtitle" class="text-[11px] text-[var(--text-secondary)] truncate">Smart Subscription Radar • Auto Theme</p>
+        </div>
       </div>
-      <div class="card">
-        <div class="stat-label">Yearly Total (CAD)</div>
-        <div class="stat-value" id="yearlyCad">$0.00 CAD</div>
+
+      <!-- Header Utility Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- FX Rates Button -->
+        <button
+          id="open-fx-btn"
+          type="button"
+          title="Currency Exchange Rates"
+          class="p-2.5 rounded-full ios-surface hover:opacity-85 active:scale-95 transition flex items-center gap-1 text-xs font-semibold"
+        >
+          <svg class="w-4 h-4 text-iosBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+          <span class="hidden sm:inline">FX</span>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button
+          id="toggle-theme-btn"
+          type="button"
+          title="Toggle Light / Dark Mode"
+          class="p-2.5 rounded-full ios-surface hover:opacity-85 active:scale-95 transition"
+        >
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 text-iosAmber hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" /><path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" /><path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+
+        <!-- Data & Settings Button -->
+        <button
+          id="open-settings-btn"
+          type="button"
+          title="Backup, Export & Sample Data"
+          class="p-2.5 rounded-full ios-surface hover:opacity-85 active:scale-95 transition"
+        >
+          <svg class="w-4 h-4 text-[var(--text-secondary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
       </div>
-      <div class="card">
-        <div class="stat-label">Active Subscriptions</div>
-        <div class="stat-value" id="activeCount">0</div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-2xl mx-auto px-4 sm:px-5 pt-4 space-y-5">
+    <!-- Rollup Summary Card (CAD Normalized) -->
+    <section aria-label="Cost Summary" class="ios-surface rounded-3xl p-4 sm:p-5 shadow-ios-card dark:shadow-ios-card-dark">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+          Normalized Spend (CAD)
+        </span>
+        <button
+          id="fx-summary-pill"
+          type="button"
+          class="text-xs font-medium text-iosBlue hover:underline flex items-center gap-1"
+        >
+          <span>Edit FX Rates</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <!-- Monthly Total -->
+        <div class="rounded-2xl ios-pill-surface p-3 sm:p-3.5">
+          <p class="text-[11px] font-medium text-[var(--text-secondary)] mb-1">Monthly</p>
+          <p id="rollup-monthly" class="text-base sm:text-xl font-bold tracking-tight tabular-nums">CA$0.00</p>
+          <p class="text-[10px] text-[var(--text-secondary)] mt-0.5">Est. / mo</p>
+        </div>
+
+        <!-- Yearly Total -->
+        <div class="rounded-2xl ios-pill-surface p-3 sm:p-3.5">
+          <p class="text-[11px] font-medium text-[var(--text-secondary)] mb-1">Yearly</p>
+          <p id="rollup-yearly" class="text-base sm:text-xl font-bold tracking-tight tabular-nums">CA$0.00</p>
+          <p class="text-[10px] text-[var(--text-secondary)] mt-0.5">Est. / yr</p>
+        </div>
+
+        <!-- Due Remaining This Month -->
+        <div class="rounded-2xl bg-iosBlue/10 dark:bg-iosBlue/15 border border-iosBlue/25 p-3 sm:p-3.5">
+          <p class="text-[11px] font-semibold text-iosBlue mb-1">Rest of Month</p>
+          <p id="rollup-remaining" class="text-base sm:text-xl font-bold tracking-tight text-iosBlue tabular-nums">CA$0.00</p>
+          <p id="rollup-remaining-count" class="text-[10px] text-iosBlue/80 mt-0.5">0 renewals due</p>
+        </div>
+      </div>
+
+      <!-- Active Currencies & Trials Strip -->
+      <div id="rollup-footer-strip" class="mt-3.5 pt-3 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+        <div id="active-currencies-badge" class="flex items-center gap-1.5">
+          <span>Currencies: CAD</span>
+        </div>
+        <div id="active-trials-badge" class="font-medium"></div>
       </div>
     </section>
 
-    <section class="card" style="margin-bottom: 14px;">
-      <div class="stat-label">Exchange Rates to CAD (1 Unit = X CAD)</div>
-      <div class="rates-bar">
-        <label>CAD Rate <input type="number" step="0.0001" id="rateCAD" value="1" disabled /></label>
-        <label>USD to CAD <input type="number" step="0.0001" id="rateUSD" /></label>
-        <label>EUR to CAD <input type="number" step="0.0001" id="rateEUR" /></label>
-        <label>INR to CAD <input type="number" step="0.0001" id="rateINR" /></label>
+    <!-- Category Filter Pills & Sort Info -->
+    <section aria-label="Category Filters" class="space-y-2">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="text-sm font-semibold tracking-tight text-[var(--text-secondary)]">
+          Subscriptions <span id="sub-count-pill" class="ml-1 text-xs font-bold text-[var(--text-primary)]">0</span>
+        </h2>
+        <span class="text-[11px] text-[var(--text-secondary)]">Sorted by next renewal</span>
       </div>
-      <div class="status-note" id="syncStatus">Saved locally in browser storage. Export to iCloud Drive/Biller/biller-sync.json to sync across devices.</div>
+
+      <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated dynamically -->
+      </div>
     </section>
 
-    <section class="card">
-      <div class="stat-label" style="margin-bottom: 10px;">Add Subscription</div>
-      <form id="subForm" class="form-grid">
-        <label>Service Name <input type="text" id="subName" placeholder="e.g. Cloud Storage" required /></label>
-        <label>Amount <input type="number" step="0.01" min="0" id="subAmount" placeholder="14.99" required /></label>
-        <label>Currency
-          <select id="subCurrency">
-            <option value="CAD">CAD</option>
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-            <option value="INR">INR (₹)</option>
-          </select>
-        </label>
-        <label>Billing Cycle
-          <select id="subCycle">
-            <option value="monthly">Monthly</option>
+    <!-- Subscriptions List -->
+    <section id="subscriptions-list" aria-label="Subscription List" class="space-y-3">
+      <!-- Cards rendered here -->
+    </section>
+  </main>
+
+  <!-- Floating Add Subscription Button (iOS FAB) -->
+  <div class="fixed bottom-5 right-5 sm:bottom-7 sm:right-8 z-30" style="padding-bottom: env(safe-area-inset-bottom);">
+    <button
+      id="open-add-modal-btn"
+      type="button"
+      class="h-14 px-5 rounded-full bg-iosBlue text-white font-semibold text-sm shadow-ios-float hover:brightness-105 active:scale-95 transition flex items-center gap-2"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14" /><path d="M12 5v14" />
+      </svg>
+      <span>Add Subscription</span>
+    </button>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div
+    id="toast-banner"
+    class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-neutral-900/95 dark:bg-neutral-100/95 text-white dark:text-neutral-900 text-xs font-semibold shadow-lg animate-toast whitespace-nowrap max-w-[90vw] truncate"
+  ></div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADD / EDIT SUBSCRIPTION                                      -->
+  <!-- ===================================================================== -->
+  <div id="sub-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="ios-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[92vh] overflow-y-auto animate-modal">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="sub-modal-title" class="text-lg font-bold tracking-tight">Add Subscription</h3>
+        <button id="close-sub-modal-btn" type="button" class="p-2 rounded-full ios-pill-surface text-[var(--text-secondary)] hover:opacity-80">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="sub-form" class="space-y-4">
+        <input type="hidden" id="sub-id" />
+
+        <!-- Name -->
+        <div>
+          <label for="sub-name" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Service Name *</label>
+          <input
+            id="sub-name"
+            type="text"
+            required
+            placeholder="e.g., Netflix, JioHotstar, iCloud+"
+            class="w-full px-3.5 py-2.5 rounded-xl ios-pill-surface text-sm font-medium focus:outline-none focus:ring-2 focus:ring-iosBlue"
+          />
+        </div>
+
+        <!-- Amount + Currency + Cycle -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="sub-amount" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Price *</label>
+            <input
+              id="sub-amount"
+              type="number"
+              step="0.01"
+              min="0"
+              required
+              placeholder="16.49"
+              class="w-full px-3.5 py-2.5 rounded-xl ios-pill-surface text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-iosBlue"
+            />
+          </div>
+
+          <div>
+            <label for="sub-currency" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Currency</label>
+            <select
+              id="sub-currency"
+              class="w-full px-3 py-2.5 rounded-xl ios-pill-surface text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-iosBlue"
+            >
+              <option value="CAD">CAD (CA$)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="INR">INR (₹)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sub-cycle" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Billing Cycle</label>
+            <select
+              id="sub-cycle"
+              class="w-full px-3 py-2.5 rounded-xl ios-pill-surface text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-iosBlue"
+            >
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly" selected>Monthly</option>
+              <option value="Quarterly">Quarterly</option>
+              <option value="Yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live CAD Preview -->
+        <div id="sub-cad-preview" class="text-xs px-3.5 py-2 rounded-xl bg-iosBlue/10 text-iosBlue font-medium flex items-center justify-between">
+          <span>Converted to Primary Currency:</span>
+          <span id="sub-cad-preview-value" class="font-bold tabular-nums">CA$0.00</span>
+        </div>
+
+        <!-- Next Renewal Date + Category -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sub-renewal" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Next Renewal Date *</label>
+            <input
+              id="sub-renewal"
+              type="date"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl ios-pill-surface text-sm font-medium focus:outline-none focus:ring-2 focus:ring-iosBlue"
+            />
+          </div>
+
+          <div>
+            <label for="sub-category" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Category</label>
+            <select
+              id="sub-category"
+              class="w-full px-3.5 py-2.5 rounded-xl ios-pill-surface text-sm font-medium focus:outline-none focus:ring-2 focus:ring-iosBlue"
+            >
+              <option value="Streaming">Streaming</option>
+              <option value="Software">Software</option>
+              <option value="Cloud & Storage">Cloud & Storage</option>
+              <option value="Utilities">Utilities</option>
+              <option value="Fitness">Fitness</option>
+              <option value="News & Media">News & Media</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Emoji Icon & Color Accent -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="sub-icon" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Icon / Emoji</label>
+            <div class="flex items-center gap-2">
+              <input
+                id="sub-icon"
+                type="text"
+                maxlength="4"
+                value="🎬"
+                class="w-16 text-center px-2 py-2.5 rounded-xl ios-pill-surface text-lg focus:outline-none focus:ring-2 focus:ring-iosBlue"
+              />
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-emoji="🎬" class="emoji-preset w-8 h-8 rounded-lg ios-pill-surface text-sm hover:scale-105 transition">🎬</button>
+                <button type="button" data-emoji="🎵" class="emoji-preset w-8 h-8 rounded-lg ios-pill-surface text-sm hover:scale-105 transition">🎵</button>
+                <button type="button" data-emoji="☁️" class="emoji-preset w-8 h-8 rounded-lg ios-pill-surface text-sm hover:scale-105 transition">☁️</button>
+                <button type="button" data-emoji="⚡" class="emoji-preset w-8 h-8 rounded-lg ios-pill-surface text-sm hover:scale-105 transition">⚡</button>
+                <button type="button" data-emoji="🏋️" class="emoji-preset w-8 h-8 rounded-lg ios-pill-surface text-sm hover:scale-105 transition">🏋️</button>
+                <button type="button" data-emoji="🤖" class="emoji-preset w-8 h-8 rounded-lg ios-pill-surface text-sm hover:scale-105 transition">🤖</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Accent Color</label>
+            <div id="color-swatches" class="flex items-center gap-2 py-1">
+              <!-- Populated via JS -->
+            </div>
+            <input type="hidden" id="sub-color" value="#0A84FF" />
+          </div>
+        </div>
+
+        <!-- Free Trial Toggle -->
+        <div class="flex items-center justify-between p-3.5 rounded-2xl ios-pill-surface">
+          <div>
+            <p class="text-sm font-semibold">Free Trial Mode</p>
+            <p class="text-[11px] text-[var(--text-secondary)]">Highlight trial countdown before auto-renewal</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="sub-trial" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-neutral-300 dark:bg-neutral-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-iosAmber"></div>
+          </label>
+        </div>
+
+        <!-- Submit Actions -->
+        <div class="pt-2 flex items-center gap-3">
+          <button
+            type="button"
+            id="cancel-sub-modal-btn"
+            class="flex-1 py-3 rounded-2xl ios-pill-surface text-sm font-semibold hover:opacity-85 transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="flex-1 py-3 rounded-2xl bg-iosBlue text-white text-sm font-semibold shadow-sm hover:brightness-105 active:scale-[0.99] transition"
+          >
+            Save Subscription
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CURRENCY EXCHANGE RATES (BASE: CAD)                          -->
+  <!-- ===================================================================== -->
+  <div id="fx-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="ios-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto animate-modal">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-lg font-bold tracking-tight">Exchange Rates (to CAD)</h3>
+        <button id="close-fx-modal-btn" type="button" class="p-2 rounded-full ios-pill-surface text-[var(--text-secondary)]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-[var(--text-secondary)] mb-4">
+        All totals and card equivalents convert into <strong>CAD ($)</strong> using these rates.
+      </p>
+
+      <form id="fx-form" class="space-y-3">
+        <!-- CAD -->
+        <div class="flex items-center justify-between p-3 rounded-2xl ios-pill-surface">
+          <div>
+            <p class="text-sm font-bold">1 CAD</p>
+            <p class="text-[11px] text-[var(--text-secondary)]">Canadian Dollar (Base)</p>
+          </div>
+          <input
+            type="number"
+            step="0.000001"
+            value="1"
+            disabled
+            class="w-28 text-right px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 text-sm font-semibold opacity-70 tabular-nums"
+          />
+        </div>
+
+        <!-- USD -->
+        <div class="flex items-center justify-between p-3 rounded-2xl ios-pill-surface">
+          <div>
+            <p class="text-sm font-bold">1 USD → CAD</p>
+            <p class="text-[11px] text-[var(--text-secondary)]">US Dollar</p>
+          </div>
+          <input
+            id="fx-usd"
+            type="number"
+            step="0.000001"
+            min="0.000001"
+            required
+            class="w-32 text-right px-3 py-1.5 rounded-xl ios-surface text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-iosBlue"
+          />
+        </div>
+
+        <!-- EUR -->
+        <div class="flex items-center justify-between p-3 rounded-2xl ios-pill-surface">
+          <div>
+            <p class="text-sm font-bold">1 EUR → CAD</p>
+            <p class="text-[11px] text-[var(--text-secondary)]">Euro</p>
+          </div>
+          <input
+            id="fx-eur"
+            type="number"
+            step="0.000001"
+            min="0.000001"
+            required
+            class="w-32 text-right px-3 py-1.5 rounded-xl ios-surface text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-iosBlue"
+          />
+        </div>
+
+        <!-- INR -->
+        <div class="flex items-center justify-between p-3 rounded-2xl ios-pill-surface">
+          <div>
+            <p class="text-sm font-bold">1 INR → CAD</p>
+            <p class="text-[11px] text-[var(--text-secondary)]">Indian Rupee</p>
+          </div>
+          <input
+            id="fx-inr"
+            type="number"
+            step="0.000001"
+            min="0.000001"
+            required
+            class="w-32 text-right px-3 py-1.5 rounded-xl ios-surface text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-iosBlue"
+          />
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            id="reset-fx-btn"
+            class="px-3.5 py-2.5 rounded-2xl ios-pill-surface text-xs font-semibold text-[var(--text-secondary)] hover:opacity-80"
+          >
+      <!-- Settings Modal Content -->
+      <div class="space-y-4">
+        <!-- iCloud Drive JSON Sync -->
+        <div class="p-3.5 rounded-2xl ios-pill-surface space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold">iCloud Drive JSON Sync</p>
+              <p id="icloud-sync-status" class="text-[11px] text-[var(--text-secondary)]">Last synced: Never</p>
+            </div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-iosBlue/15 text-iosBlue">JSON</span>
+          </div>
+          <p class="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+            Save <code class="font-mono">biller-icloud-sync.json</code> to iCloud Drive on one Apple device and load it from Files on your iPhone, iPad, or Mac.
+          </p>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button
+              id="icloud-save-btn"
+              type="button"
+              class="py-2.5 px-3 rounded-xl bg-iosBlue text-white text-xs font-semibold hover:brightness-105 active:scale-[0.99] transition"
+            >
+              Save to iCloud
+            </button>
+            <label class="py-2.5 px-3 rounded-xl ios-surface text-iosBlue text-xs font-semibold text-center cursor-pointer hover:opacity-85 active:scale-[0.99] transition">
+              <span>Load from Files</span>
+              <input id="icloud-load-input" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Theme Mode Info -->
+        <div class="p-3.5 rounded-2xl ios-pill-surface flex items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold">Appearance Mode</p>
+            <p id="settings-theme-status" class="text-xs text-[var(--text-secondary)]">Following system preference</p>
+          </div>
+          <button
+            id="settings-reset-auto-theme-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl ios-surface text-xs font-semibold text-iosBlue"
+          >
+            Use Auto
+          </button>
+        </div>
+
+        <!-- Export JSON & CSV -->
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Export</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              id="export-json-btn"
+              type="button"
+              class="py-3 px-3.5 rounded-2xl ios-pill-surface text-xs font-semibold hover:opacity-85 flex items-center justify-center gap-1.5"
+            >
+              <span>Download JSON</span>
+            </button>
+            <button
+              id="export-csv-btn"
+              type="button"
+              class="py-3 px-3.5 rounded-2xl ios-pill-surface text-xs font-semibold hover:opacity-85 flex items-center justify-center gap-1.5"
+            >
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Import JSON -->
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Restore Backup</p>
+          <label class="block w-full py-3 px-4 rounded-2xl border border-dashed border-[var(--border-hairline)] text-center text-xs font-semibold text-iosBlue cursor-pointer hover:bg-iosBlue/5 transition">
+            <span>Select JSON Backup File to Restore</span>
+            <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Sample Data Controls -->
+        <div class="space-y-2 pt-2 border-t border-[var(--border-hairline)]">
+          <p class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Sample Data</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              id="reset-samples-btn"
+              type="button"
+              class="py-2.5 px-3 rounded-2xl ios-pill-surface text-xs font-semibold hover:opacity-85"
+            >
+              Reset Samples
+            </button>
+            <button
+              id="clear-all-btn"
+              type="button"
+              class="py-2.5 px-3 rounded-2xl bg-iosRed/15 text-iosRed text-xs font-semibold hover:bg-iosRed/25 transition"
+            >
+              Clear All
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: DELETE SUBSCRIPTION CONFIRMATION                             -->
+  <!-- ===================================================================== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="ios-surface w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 animate-modal">
+      <div class="flex items-start gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-iosRed/15 text-iosRed flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18" />
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold tracking-tight">Remove Subscription?</h3>
+          <p class="text-xs text-[var(--text-secondary)] mt-0.5">
+            This will permanently delete this subscription from Biller.
+          </p>
+        </div>
+      </div>
+
+      <!-- Subscription Summary Preview -->
+      <div id="delete-sub-preview" class="p-3.5 rounded-2xl ios-pill-surface flex items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="delete-sub-icon" class="text-xl shrink-0">💳</span>
+          <div class="min-w-0">
+            <p id="delete-sub-name" class="text-sm font-bold truncate">Subscription</p>
+            <p id="delete-sub-meta" class="text-[11px] text-[var(--text-secondary)] truncate"></p>
+          </div>
+        </div>
+        <p id="delete-sub-price" class="text-sm font-bold tabular-nums shrink-0"></p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          id="cancel-delete-btn"
+          class="flex-1 py-3 rounded-2xl ios-pill-surface text-sm font-semibold hover:opacity-85 transition"
+        >
+          Keep It
+        </button>
+        <button
+          type="button"
+          id="confirm-delete-btn"
+          class="flex-1 py-3 rounded-2xl bg-iosRed text-white text-sm font-semibold shadow-sm hover:brightness-105 active:scale-[0.99] transition"
+        >
+          Remove
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (STATE, CURRENCY ENGINE, .ICS, CRUD & STORAGE)      -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'subtrack_v1';
+
+      // Default conversion multipliers into primary display currency CAD ($)
+      const DEFAULT_RATES = {
+        CAD: 1,
+        USD: 1.43975,
+        EUR: 1.5505,
+        INR: 0.015513
+      };
+
+      const CURRENCY_META = {
+        CAD: { symbol: 'CA$', label: 'CAD' },
+        USD: { symbol: '$', label: 'USD' },
+        EUR: { symbol: '€', label: 'EUR' },
+        INR: { symbol: '₹', label: 'INR' }
+      };
+
+      const CATEGORIES = [
+        'All',
+        'Streaming',
+        'Software',
+        'Cloud & Storage',
+        'Utilities',
+        'Fitness',
+        'News & Media',
+        'Other'
+      ];
+
+      const COLOR_SWATCHES = [
+        '#0A84FF', // iOS Blue
+        '#30D158', // iOS Green
+        '#FF9F0A', // iOS Amber
+        '#FF453A', // iOS Red
+        '#BF5AF2', // iOS Purple
+        '#64D2FF', // iOS Teal
+        '#FF375F'  // iOS Pink
+      ];
+
+      // Create local calendar ISO date strings relative to today
+      function daysFromNowISO(offsetDays) {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + offsetDays);
+        return toISODateString(d);
+      }
+
+      function toISODateString(dateObj) {
+        const year = dateObj.getFullYear();
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      function parseLocalDate(isoStr) {
+        if (!isoStr || typeof isoStr !== 'string') return new Date();
+        const parts = isoStr.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+        return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+      }
+
+      function getSampleSubscriptions() {
+        return [
+          {
+            id: 'blr-netflix-cad',
+            name: 'Netflix Standard',
+            amount: 16.49,
+            currency: 'CAD',
+            cycle: 'Monthly',
+            nextRenewal: daysFromNowISO(4),
+            category: 'Streaming',
+            icon: '🎬',
+            color: '#FF453A',
+            isTrial: false,
+            notes: 'Biller sample — primary CAD streaming plan'
+          },
+          {
+            id: 'blr-icloud-cad',
+            name: 'iCloud+ 200GB',
+            amount: 3.99,
+            currency: 'CAD',
+            cycle: 'Monthly',
+            nextRenewal: daysFromNowISO(9),
+            category: 'Cloud & Storage',
+            icon: '☁️',
+            color: '#0A84FF',
+            isTrial: false,
+            notes: 'Biller sample — Apple backup & photos'
+          },
+          {
+            id: 'blr-chatgpt-usd',
+            name: 'ChatGPT Plus',
+            amount: 20.00,
+            currency: 'USD',
+            cycle: 'Monthly',
+            nextRenewal: daysFromNowISO(13),
+            category: 'Software',
+            icon: '🤖',
+            color: '#30D158',
+            isTrial: false,
+            notes: 'Biller sample — billed in USD, converted to CAD'
+          },
+          {
+            id: 'blr-hotstar-inr',
+            name: 'JioHotstar Super',
+            amount: 899,
+            currency: 'INR',
+            cycle: 'Yearly',
+            nextRenewal: daysFromNowISO(6),
+            category: 'Streaming',
+            icon: '📺',
+            color: '#BF5AF2',
+            isTrial: false,
+            notes: 'Biller sample — annual INR subscription'
+          },
+          {
+            id: 'blr-spotify-inr',
+            name: 'Spotify Duo India',
+            amount: 179,
+            currency: 'INR',
+            cycle: 'Monthly',
+            nextRenewal: daysFromNowISO(2),
+            category: 'Streaming',
+            icon: '🎵',
+            color: '#30D158',
+            isTrial: true,
+            notes: 'Biller sample — trial ending soon'
+          },
+          {
+            id: 'blr-figma-eur',
+            name: 'Figma Pro Seat',
+            amount: 12.00,
+            currency: 'EUR',
+            cycle: 'Monthly',
+            nextRenewal: daysFromNowISO(18),
+            category: 'Software',
+            icon: '🎨',
+            color: '#FF9F0A',
+            isTrial: false,
+            notes: 'Biller sample — EUR design workspace'
+          }
+        ];
+      }
+
+      // Application State & Pending Deletion ID
+      let state = {
+        subscriptions: getSampleSubscriptions(),
+        rates: { ...DEFAULT_RATES },
+        selectedCategory: 'All',
+        themePreference: 'auto', // 'auto' | 'light' | 'dark'
+        lastSyncedAt: null
+      };
+
+      let pendingDeleteId = null;
+
+      const systemMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.subscriptions)) {
+            state.subscriptions = parsed.subscriptions;
+          }
+          if (parsed.rates && typeof parsed.rates === 'object') {
+            state.rates = {
+              CAD: 1,
+              USD: Number(parsed.rates.USD) > 0 ? Number(parsed.rates.USD) : DEFAULT_RATES.USD,
+              EUR: Number(parsed.rates.EUR) > 0 ? Number(parsed.rates.EUR) : DEFAULT_RATES.EUR,
+              INR: Number(parsed.rates.INR) > 0 ? Number(parsed.rates.INR) : DEFAULT_RATES.INR
+            };
+          }
+          if (typeof parsed.selectedCategory === 'string') {
+            state.selectedCategory = CATEGORIES.includes(parsed.selectedCategory) ? parsed.selectedCategory : 'All';
+          }
+          if (['auto', 'light', 'dark'].includes(parsed.themePreference)) {
+            state.themePreference = parsed.themePreference;
+          }
+          if (typeof parsed.lastSyncedAt === 'string') {
+            state.lastSyncedAt = parsed.lastSyncedAt;
+          }
+        } catch (err) {
+          console.error('Failed to load state from localStorage:', err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            subscriptions: state.subscriptions,
+            rates: state.rates,
+            selectedCategory: state.selectedCategory,
+            themePreference: state.themePreference,
+            lastSyncedAt: state.lastSyncedAt
+          }));
+        } catch (err) {
+          console.error('Failed to save state to localStorage:', err);
+          showToast('Storage full or unavailable');
+        }
+      }
+
+      // Theme Management (Auto via prefers-color-scheme + Manual Override)
+      function isEffectiveDark() {
+        if (state.themePreference === 'dark') return true;
+        if (state.themePreference === 'light') return false;
+        return systemMediaQuery.matches;
+      }
+
+      function applyTheme() {
+        const dark = isEffectiveDark();
+        document.documentElement.classList.toggle('dark', dark);
+
+        const sunIcon = document.getElementById('icon-sun');
+        const moonIcon = document.getElementById('icon-moon');
+        if (dark) {
+          sunIcon.classList.remove('hidden');
+          moonIcon.classList.add('hidden');
+        } else {
+          sunIcon.classList.add('hidden');
+          moonIcon.classList.remove('hidden');
+        }
+
+        const subtitle = document.getElementById('theme-mode-subtitle');
+        const settingsStatus = document.getElementById('settings-theme-status');
+        if (state.themePreference === 'auto') {
+          subtitle.textContent = `Smart Subscription Radar • Auto (${dark ? 'Dark' : 'Light'})`;
+          settingsStatus.textContent = `Auto (System: ${dark ? 'Dark' : 'Light'})`;
+        } else {
+          const label = state.themePreference === 'dark' ? 'Dark Mode' : 'Light Mode';
+          subtitle.textContent = `Smart Subscription Radar • ${label}`;
+          settingsStatus.textContent = `Manual ${label}`;
+        }
+      }
+
+      function cycleThemeManual() {
+        const currentlyDark = isEffectiveDark();
+        state.themePreference = currentlyDark ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+        showToast(state.themePreference === 'dark' ? 'Switched to Dark Mode' : 'Switched to Light Mode');
+      }
+
+      // Currency & Billing Cycle Normalization Math
+      function convertToCAD(amount, currency) {
+        const num = Number(amount) || 0;
+        const rate = state.rates[currency] ?? 1;
+        return num * rate;
+      }
+
+      function toMonthlyCAD(sub) {
+        const cadAmount = convertToCAD(sub.amount, sub.currency);
+        switch (sub.cycle) {
+          case 'Weekly':
+            return (cadAmount * 52) / 12;
+          case 'Quarterly':
+            return cadAmount / 3;
+          case 'Yearly':
+            return cadAmount / 12;
+          case 'Monthly':
+          default:
+            return cadAmount;
+        }
+      }
+
+      function toYearlyCAD(sub) {
+        const cadAmount = convertToCAD(sub.amount, sub.currency);
+        switch (sub.cycle) {
+          case 'Weekly':
+            return cadAmount * 52;
+          case 'Quarterly':
+            return cadAmount * 4;
+          case 'Yearly':
+            return cadAmount;
+          case 'Monthly':
+          default:
+            return cadAmount * 12;
+        }
+      }
+
+      function formatCAD(val) {
+        return 'CA$' + (Number(val) || 0).toLocaleString('en-CA', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatOriginalCurrency(amount, currency) {
+        const meta = CURRENCY_META[currency] || { symbol: currency + ' ', label: currency };
+        const num = Number(amount) || 0;
+        const formatted = num % 1 === 0 && currency === 'INR'
+          ? num.toLocaleString('en-IN')
+          : num.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return `${meta.symbol}${formatted} ${currency}`;
+      }
+
+      // Date & Renewal Countdown Helpers
+      function getDaysUntil(isoDate) {
+        const target = parseLocalDate(isoDate);
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+        const diffMs = target.getTime() - todayMidnight.getTime();
+        return Math.round(diffMs / (1000 * 60 * 60 * 24));
+      }
+
+      function formatCountdown(days, isTrial) {
+        const prefix = isTrial ? 'Trial ends ' : 'Renews ';
+        if (days < 0) return `${Math.abs(days)}d overdue`;
+        if (days === 0) return isTrial ? 'Trial ends today' : 'Renews today';
+        if (days === 1) return `${prefix}tomorrow`;
+        return `${prefix}in ${days}d`;
+      }
+
+      function formatFriendlyDate(isoDate) {
+        const d = parseLocalDate(isoDate);
+        return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function isRemainingThisMonth(isoDate) {
+        const target = parseLocalDate(isoDate);
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+        const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+        return target >= todayMidnight && target <= endOfMonth;
+      }
+
+      // .ICS Calendar Reminder Generator (2 days before renewal)
+      function downloadICSReminder(sub) {
+        try {
+          const renewalDate = parseLocalDate(sub.nextRenewal);
+          const reminderDate = new Date(renewalDate.getFullYear(), renewalDate.getMonth(), renewalDate.getDate() - 2, 9, 0, 0);
+
+          const pad = (n) => String(n).padStart(2, '0');
+          const formatICSLocal = (dt) =>
+            `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+
+          const dtStart = formatICSLocal(reminderDate);
+          const endDate = new Date(reminderDate.getTime() + 30 * 60 * 1000);
+          const dtEnd = formatICSLocal(endDate);
+          const dtStamp = formatICSLocal(new Date());
+
+          const cadEquiv = formatCAD(convertToCAD(sub.amount, sub.currency));
+          const origStr = formatOriginalCurrency(sub.amount, sub.currency);
+          const summary = `${sub.isTrial ? 'Free Trial Ending' : 'Renewal Reminder'}: ${sub.name} (${origStr})`;
+          const noteSuffix = sub.notes ? ` Note: ${sub.notes}` : '';
+          const description = `${sub.name} (${sub.cycle}) renews on ${sub.nextRenewal} for ${origStr} (~${cadEquiv}).${noteSuffix} Tracked with Biller — Smart Subscription Radar.`;
+
+          const icsContent = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Biller//Smart Subscription Radar//EN',
+            'BEGIN:VEVENT',
+            `UID:${sub.id}-${Date.now()}@biller.local`,
+            `DTSTAMP:${dtStamp}`,
+            `DTSTART:${dtStart}`,
+            `DTEND:${dtEnd}`,
+            `SUMMARY:${escapeICS(summary)}`,
+            `DESCRIPTION:${escapeICS(description)}`,
+            'BEGIN:VALARM',
+            'TRIGGER:-PT15M',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:${escapeICS(summary)}`,
+            'END:VALARM',
+            'END:VEVENT',
+            'END:VCALENDAR'
+          ].join('\r\n');
+
+          const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const safeSlug = sub.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'subscription';
+          a.href = url;
+          a.download = `biller-${safeSlug}-reminder.ics`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          showToast(`.ics reminder set 2d before ${sub.name}`);
+        } catch (err) {
+          console.error('ICS generation failed:', err);
+          showToast('Could not create calendar reminder');
+        }
+      }
+
+      function escapeICS(str) {
+        return String(str)
+          .replace(/\\/g, '\\\\')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,')
+          .replace(/\n/g, '\\n');
+      }
+
+      // Render Functions
+      function renderAll() {
+        renderRollup();
+        renderCategoryPills();
+        renderSubscriptionsList();
+      }
+
+      function renderRollup() {
+        let monthlyTotal = 0;
+        let yearlyTotal = 0;
+        let remainingThisMonth = 0;
+        let remainingCount = 0;
+        let trialCount = 0;
+        const usedCurrencies = new Set(['CAD']);
+
+        state.subscriptions.forEach((sub) => {
+          monthlyTotal += toMonthlyCAD(sub);
+          yearlyTotal += toYearlyCAD(sub);
+          if (sub.currency) usedCurrencies.add(sub.currency);
+          if (sub.isTrial) trialCount += 1;
+
+          if (isRemainingThisMonth(sub.nextRenewal)) {
+            remainingThisMonth += convertToCAD(sub.amount, sub.currency);
+            remainingCount += 1;
+          }
+        });
+
+        document.getElementById('rollup-monthly').textContent = formatCAD(monthlyTotal);
+        document.getElementById('rollup-yearly').textContent = formatCAD(yearlyTotal);
+        document.getElementById('rollup-remaining').textContent = formatCAD(remainingThisMonth);
+        document.getElementById('rollup-remaining-count').textContent =
+          `${remainingCount} ${remainingCount === 1 ? 'renewal' : 'renewals'} due`;
+
+        document.getElementById('active-currencies-badge').innerHTML =
+          `<span>Currencies: <strong>${Array.from(usedCurrencies).join(', ')}</strong></span>`;
+
+        const trialBadge = document.getElementById('active-trials-badge');
+        if (trialCount > 0) {
+          trialBadge.innerHTML = `<span class="px-2 py-0.5 rounded-full bg-iosAmber/15 text-iosAmber font-semibold">${trialCount} Active ${trialCount === 1 ? 'Trial' : 'Trials'}</span>`;
+        } else {
+          trialBadge.textContent = 'No active trials';
+        }
+      }
+
+      function renderCategoryPills() {
+        const container = document.getElementById('category-pills');
+        container.innerHTML = '';
+
+        CATEGORIES.forEach((cat) => {
+          const active = state.selectedCategory === cat;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = cat;
+          btn.className = active
+            ? 'px-3.5 py-1.5 rounded-full bg-iosBlue text-white text-xs font-semibold shrink-0 shadow-xs transition'
+            : 'px-3.5 py-1.5 rounded-full ios-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-semibold shrink-0 transition';
+          btn.addEventListener('click', () => {
+            state.selectedCategory = cat;
+            saveState();
+            renderCategoryPills();
+            renderSubscriptionsList();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderSubscriptionsList() {
+        const listEl = document.getElementById('subscriptions-list');
+        const countEl = document.getElementById('sub-count-pill');
+
+        const filtered = state.subscriptions
+          .filter((sub) => state.selectedCategory === 'All' || sub.category === state.selectedCategory)
+          .slice()
+          .sort((a, b) => parseLocalDate(a.nextRenewal) - parseLocalDate(b.nextRenewal));
+
+        countEl.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="ios-surface rounded-3xl p-8 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl ios-pill-surface mx-auto flex items-center justify-center text-2xl">✨</div>
+              <h3 class="text-base font-bold">No subscriptions in "${escapeHTML(state.selectedCategory)}"</h3>
+              <p class="text-xs text-[var(--text-secondary)] max-w-xs mx-auto">
+                Tap "Add Subscription" to track recurring bills in CAD, USD, EUR, or INR.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = '';
+
+        filtered.forEach((sub) => {
+          const days = getDaysUntil(sub.nextRenewal);
+          const cadVal = convertToCAD(sub.amount, sub.currency);
+          const showCadEquiv = sub.currency !== 'CAD';
+          const accent = sub.color || '#0A84FF';
+
+          const isUrgent = sub.isTrial || (days >= 0 && days <= 3);
+          const countdownBadgeClass = sub.isTrial
+            ? 'bg-iosAmber/15 text-iosAmber border border-iosAmber/30'
+            : isUrgent
+              ? 'bg-iosRed/15 text-iosRed border border-iosRed/25'
+              : 'ios-pill-surface text-[var(--text-secondary)]';
+
+          const card = document.createElement('article');
+          card.className = 'ios-surface rounded-3xl p-4 shadow-ios-card dark:shadow-ios-card-dark transition hover:scale-[1.005]';
+          card.style.borderLeft = `4px solid ${accent}`;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <!-- Left: Icon + Details -->
+              <div class="flex items-start gap-3 min-w-0">
+                <div
+                  class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0"
+                  style="background-color: ${accent}20;"
+                >
+                  <span>${escapeHTML(sub.icon || '💳')}</span>
+                </div>
+
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h3 class="text-base font-bold tracking-tight truncate">${escapeHTML(sub.name)}</h3>
+                    ${sub.isTrial ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-iosAmber text-black">Free Trial</span>` : ''}
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-[var(--text-secondary)]">
+                    <span class="px-2 py-0.5 rounded-md ios-pill-surface font-medium text-[11px]">${escapeHTML(sub.category)}</span>
+                    <span>•</span>
+                    <span class="font-medium">${escapeHTML(sub.cycle)}</span>
+                    <span>•</span>
+                    <span>${formatFriendlyDate(sub.nextRenewal)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Price & CAD Conversion -->
+              <div class="text-right shrink-0">
+                <p class="text-base font-bold tabular-nums">${escapeHTML(formatOriginalCurrency(sub.amount, sub.currency))}</p>
+                ${showCadEquiv
+                  ? `<p class="text-xs font-semibold text-iosBlue tabular-nums mt-0.5">≈ ${formatCAD(cadVal)}</p>`
+                  : `<p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Primary</p>`
+                }
+              </div>
+            </div>
+
+            <!-- Bottom Action Bar: Countdown + .ics + Edit + Delete -->
+            <div class="mt-3.5 pt-3 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${countdownBadgeClass}">
+                ${escapeHTML(formatCountdown(days, sub.isTrial))}
+              </span>
+
+              <div class="flex items-center gap-1.5">
+                <!-- .ics Calendar Reminder -->
+                <button
+                  type="button"
+                  data-action="ics"
+                  data-id="${escapeHTML(sub.id)}"
+                  title="Download .ics Calendar Reminder (2 days before renewal)"
+                  class="px-2.5 py-1.5 rounded-xl ios-pill-surface text-xs font-semibold text-iosBlue hover:opacity-80 active:scale-95 transition flex items-center gap-1"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                    <line x1="16" x2="16" y1="2" y2="6" />
+                    <line x1="8" x2="8" y1="2" y2="6" />
+                    <line x1="3" x2="21" y1="10" y2="10" />
+                  </svg>
+                  <span>.ics</span>
+                </button>
+
+                <!-- Edit -->
+                <button
+                  type="button"
+                  data-action="edit"
+                  data-id="${escapeHTML(sub.id)}"
+                  title="Edit Subscription"
+                  class="p-1.5 rounded-xl ios-pill-surface text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                    <path d="m15 5 4 4" />
+                  </svg>
+                </button>
+
+                <!-- Delete -->
+                <button
+                  type="button"
+                  data-action="delete"
+                  data-id="${escapeHTML(sub.id)}"
+                  title="Delete Subscription"
+                  class="p-1.5 rounded-xl ios-pill-surface text-iosRed/80 hover:text-iosRed active:scale-95 transition"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18" />
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+          // Wire card actions
+          card.querySelector('[data-action="ics"]').addEventListener('click', () => downloadICSReminder(sub));
+          card.querySelector('[data-action="edit"]').addEventListener('click', () => openSubModal(sub));
+          card.querySelector('[data-action="delete"]').addEventListener('click', () => openDeleteModal(sub.id));
+
+          listEl.appendChild(card);
+        });
+      }
+
+      // Delete Confirmation Modal Logic
+      function openDeleteModal(id) {
+        const sub = state.subscriptions.find((s) => s.id === id);
+        if (!sub) return;
+
+        pendingDeleteId = id;
+        document.getElementById('delete-sub-icon').textContent = sub.icon || '💳';
+        document.getElementById('delete-sub-name').textContent = sub.name;
+        document.getElementById('delete-sub-meta').textContent = `${sub.cycle} • ${formatFriendlyDate(sub.nextRenewal)}`;
+        document.getElementById('delete-sub-price').textContent = formatOriginalCurrency(sub.amount, sub.currency);
+
+        const modal = document.getElementById('delete-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeDeleteModal() {
+        pendingDeleteId = null;
+        const modal = document.getElementById('delete-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function confirmDeleteSubscription() {
+        if (!pendingDeleteId) return;
+        const target = state.subscriptions.find((s) => s.id === pendingDeleteId);
+        state.subscriptions = state.subscriptions.filter((s) => s.id !== pendingDeleteId);
+        closeDeleteModal();
+        saveState();
+        renderAll();
+        showToast(target ? `Removed ${target.name}` : 'Subscription removed');
+      }
+
+      // Subscription Modal Logic
+      function initColorSwatches() {
+        const container = document.getElementById('color-swatches');
+        const hiddenInput = document.getElementById('sub-color');
+        container.innerHTML = '';
+
+        COLOR_SWATCHES.forEach((hex) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.color = hex;
+          btn.className = 'w-7 h-7 rounded-full transition transform active:scale-90 ring-offset-2 ring-offset-[var(--bg-elevated)]';
+          btn.style.backgroundColor = hex;
+          btn.addEventListener('click', () => {
+            hiddenInput.value = hex;
+            updateSwatchSelection(hex);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function updateSwatchSelection(selectedHex) {
+        document.querySelectorAll('#color-swatches button').forEach((btn) => {
+          const match = btn.dataset.color.toLowerCase() === String(selectedHex).toLowerCase();
+          btn.classList.toggle('ring-2', match);
+          btn.classList.toggle('ring-iosBlue', match);
+          btn.classList.toggle('scale-110', match);
+        });
+      }
+
+      function updateFormCadPreview() {
+        const amt = parseFloat(document.getElementById('sub-amount').value) || 0;
+        const curr = document.getElementById('sub-currency').value;
+        document.getElementById('sub-cad-preview-value').textContent = formatCAD(convertToCAD(amt, curr));
+      }
+
+      function openSubModal(existingSub = null) {
+        const modal = document.getElementById('sub-modal');
+        const titleEl = document.getElementById('sub-modal-title');
+
+        if (existingSub) {
+          titleEl.textContent = 'Edit Subscription';
+          document.getElementById('sub-id').value = existingSub.id;
+          document.getElementById('sub-name').value = existingSub.name;
+          document.getElementById('sub-amount').value = existingSub.amount;
+          document.getElementById('sub-currency').value = existingSub.currency;
+          document.getElementById('sub-cycle').value = existingSub.cycle;
+          document.getElementById('sub-renewal').value = existingSub.nextRenewal;
+          document.getElementById('sub-category').value = existingSub.category;
+          document.getElementById('sub-icon').value = existingSub.icon || '💳';
+          document.getElementById('sub-color').value = existingSub.color || '#0A84FF';
+          document.getElementById('sub-trial').checked = Boolean(existingSub.isTrial);
+          updateSwatchSelection(existingSub.color || '#0A84FF');
+        } else {
+          titleEl.textContent = 'Add Subscription';
+          document.getElementById('sub-id').value = '';
+          document.getElementById('sub-name').value = '';
+          document.getElementById('sub-amount').value = '';
+          document.getElementById('sub-currency').value = 'CAD';
+          document.getElementById('sub-cycle').value = 'Monthly';
+          document.getElementById('sub-renewal').value = daysFromNowISO(30);
+          document.getElementById('sub-category').value = 'Streaming';
+          document.getElementById('sub-icon').value = '🎬';
+          document.getElementById('sub-color').value = '#0A84FF';
+          document.getElementById('sub-trial').checked = false;
+          updateSwatchSelection('#0A84FF');
+        }
+
+        updateFormCadPreview();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => document.getElementById('sub-name').focus(), 60);
+      }
+
+      function closeSubModal() {
+        const modal = document.getElementById('sub-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // FX Rates Modal Logic
+      function openFxModal() {
+        document.getElementById('fx-usd').value = state.rates.USD;
+        document.getElementById('fx-eur').value = state.rates.EUR;
+        document.getElementById('fx-inr').value = state.rates.INR;
+        const modal = document.getElementById('fx-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeFxModal() {
+        const modal = document.getElementById('fx-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // Settings Modal Logic
+      function formatLastSynced(isoString) {
+        if (!isoString) return 'Last synced: Never';
+        const dt = new Date(isoString);
+        if (isNaN(dt.getTime())) return 'Last synced: Never';
+        return 'Last synced: ' + dt.toLocaleString('en-CA', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function updateICloudSyncLabel() {
+        const el = document.getElementById('icloud-sync-status');
+        if (el) el.textContent = formatLastSynced(state.lastSyncedAt);
+      }
+
+      function saveSnapshotToICloud() {
+        state.lastSyncedAt = new Date().toISOString();
+        saveState();
+        updateICloudSyncLabel();
+        const payload = {
+          app: 'Biller',
+          tagline: 'Smart Subscription Radar',
+          syncSource: 'iCloud Drive JSON',
+          version: 1,
+          syncedAt: state.lastSyncedAt,
+          rates: state.rates,
+          subscriptions: state.subscriptions
+        };
+        downloadFile(JSON.stringify(payload, null, 2), 'biller-icloud-sync.json', 'application/json');
+        showToast('Saved biller-icloud-sync.json for iCloud Drive');
+      }
+
+      function openSettingsModal() {
+        applyTheme();
+        updateICloudSyncLabel();
+        const modal = document.getElementById('settings-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeSettingsModal() {
+        const modal = document.getElementById('settings-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // Export & Import Helpers
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJSON() {
+        const payload = {
+          app: 'Biller',
+          tagline: 'Smart Subscription Radar',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          rates: state.rates,
+          subscriptions: state.subscriptions
+        };
+        downloadFile(JSON.stringify(payload, null, 2), `biller-backup-${toISODateString(new Date())}.json`, 'application/json');
+        showToast('Biller JSON backup downloaded');
+      }
+
+      function exportCSV() {
+        const headers = ['Tracker App', 'Name', 'Amount', 'Currency', 'CAD Equivalent', 'Monthly CAD', 'Billing Cycle', 'Next Renewal', 'Category', 'Free Trial', 'Notes'];
+        const rows = state.subscriptions.map((s) => [
+          'Biller',
+          s.name,
+          s.amount,
+          s.currency,
+          convertToCAD(s.amount, s.currency).toFixed(2),
+          toMonthlyCAD(s).toFixed(2),
+          s.cycle,
+          s.nextRenewal,
+          s.category,
+          s.isTrial ? 'Yes' : 'No',
+          s.notes || ''
+        ]);
+
+        const csvString = [headers, ...rows]
+          .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+          .join('\r\n');
+
+        downloadFile(csvString, `biller-export-${toISODateString(new Date())}.csv`, 'text/csv;charset=utf-8;');
+        showToast('Biller CSV exported');
+      }
+
+      function handleJSONImport(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = JSON.parse(e.target.result);
+            const subs = Array.isArray(data) ? data : data.subscriptions;
+            if (!Array.isArray(subs)) {
+              showToast('Invalid JSON backup structure');
+              return;
+            }
+            state.subscriptions = subs.map((item, idx) => ({
+              id: item.id || `imported-${Date.now()}-${idx}`,
+              name: String(item.name || 'Untitled').trim(),
+              amount: Number(item.amount) || 0,
+              currency: CURRENCY_META[item.currency] ? item.currency : 'CAD',
+              cycle: ['Weekly', 'Monthly', 'Quarterly', 'Yearly'].includes(item.cycle) ? item.cycle : 'Monthly',
+              nextRenewal: item.nextRenewal || daysFromNowISO(30),
+              category: CATEGORIES.includes(item.category) && item.category !== 'All' ? item.category : 'Other',
+              icon: item.icon || '💳',
+              color: item.color || '#0A84FF',
+              isTrial: Boolean(item.isTrial),
+              notes: item.notes ? String(item.notes) : ''
+            }));
+            if (data.rates && typeof data.rates === 'object') {
+              state.rates = {
+                CAD: 1,
+                USD: Number(data.rates.USD) > 0 ? Number(data.rates.USD) : state.rates.USD,
+                EUR: Number(data.rates.EUR) > 0 ? Number(data.rates.EUR) : state.rates.EUR,
+                INR: Number(data.rates.INR) > 0 ? Number(data.rates.INR) : state.rates.INR
+              };
+            }
+            state.lastSyncedAt = new Date().toISOString();
+            saveState();
+            updateICloudSyncLabel();
+            renderAll();
+            closeSettingsModal();
+            showToast(`Synced ${state.subscriptions.length} subscriptions`);
+          } catch (err) {
+            console.error('JSON import error:', err);
+            showToast('Could not parse JSON file');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Toast Notification
+      let toastTimeout = null;
+      function showToast(message) {
+        const toast = document.getElementById('toast-banner');
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2600);
+      }
+
+      function escapeHTML(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Bind Event Listeners
+      function bindEvents() {
+        document.getElementById('toggle-theme-btn').addEventListener('click', cycleThemeManual);
+        systemMediaQuery.addEventListener('change', () => {
+          if (state.themePreference === 'auto') applyTheme();
+        });
+
+        document.getElementById('open-add-modal-btn').addEventListener('click', () => openSubModal(null));
+        document.getElementById('close-sub-modal-btn').addEventListener('click', closeSubModal);
+        document.getElementById('cancel-sub-modal-btn').addEventListener('click', closeSubModal);
+
+        document.getElementById('sub-amount').addEventListener('input', updateFormCadPreview);
+        document.getElementById('sub-currency').addEventListener('change', updateFormCadPreview);
+
+        document.querySelectorAll('.emoji-preset').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.getElementById('sub-icon').value = btn.dataset.emoji;
+          });
+        });
+
+        document.getElementById('sub-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const idVal = document.getElementById('sub-id').value;
+          const nameVal = document.getElementById('sub-name').value.trim();
+          const amountVal = parseFloat(document.getElementById('sub-amount').value);
+          const currencyVal = document.getElementById('sub-currency').value;
+          const cycleVal = document.getElementById('sub-cycle').value;
+          const renewalVal = document.getElementById('sub-renewal').value;
+          const categoryVal = document.getElementById('sub-category').value;
+          const iconVal = document.getElementById('sub-icon').value.trim() || '💳';
+          const colorVal = document.getElementById('sub-color').value || '#0A84FF';
+          const trialVal = document.getElementById('sub-trial').checked;
+
+          if (!nameVal || isNaN(amountVal) || amountVal < 0 || !renewalVal) {
+            showToast('Please enter valid subscription details');
+            return;
+          }
+
+          if (idVal) {
+            const idx = state.subscriptions.findIndex((s) => s.id === idVal);
+            if (idx !== -1) {
+              state.subscriptions[idx] = {
+                ...state.subscriptions[idx],
+                name: nameVal,
+                amount: amountVal,
+                currency: currencyVal,
+                cycle: cycleVal,
+                nextRenewal: renewalVal,
+                category: categoryVal,
+                icon: iconVal,
+                color: colorVal,
+                isTrial: trialVal
+              };
+              showToast(`Updated ${nameVal}`);
+            }
+          } else {
+            state.subscriptions.push({
+              id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              name: nameVal,
+              amount: amountVal,
+              currency: currencyVal,
+              cycle: cycleVal,
+              nextRenewal: renewalVal,
+              category: categoryVal,
+              icon: iconVal,
+              color: colorVal,
+              isTrial: trialVal
+            });
+            showToast(`Added ${nameVal}`);
+          }
+
+          saveState();
+          renderAll();
+          closeSubModal();
+        });
+
+        // Delete Confirmation Modal Events
+        document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
+        document.getElementById('confirm-delete-btn').addEventListener('click', confirmDeleteSubscription);
+
+        // FX Modal Events
+        document.getElementById('open-fx-btn').addEventListener('click', openFxModal);
+        document.getElementById('fx-summary-pill').addEventListener('click', openFxModal);
+        document.getElementById('close-fx-modal-btn').addEventListener('click', closeFxModal);
+
+        document.getElementById('reset-fx-btn').addEventListener('click', () => {
+          document.getElementById('fx-usd').value = DEFAULT_RATES.USD;
+          document.getElementById('fx-eur').value = DEFAULT_RATES.EUR;
+          document.getElementById('fx-inr').value = DEFAULT_RATES.INR;
+          showToast('Reset to default rates');
+        });
+
+        document.getElementById('fx-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const usd = parseFloat(document.getElementById('fx-usd').value);
+          const eur = parseFloat(document.getElementById('fx-eur').value);
+          const inr = parseFloat(document.getElementById('fx-inr').value);
+
+          if ([usd, eur, inr].some((v) => isNaN(v) || v <= 0)) {
+            showToast('Exchange rates must be positive numbers');
+            return;
+          }
+
+          state.rates = { CAD: 1, USD: usd, EUR: eur, INR: inr };
+          saveState();
+          renderAll();
+          closeFxModal();
+          showToast('CAD exchange rates updated');
+        });
+
+        // Settings Modal Events
+        document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+        document.getElementById('close-settings-modal-btn').addEventListener('click', closeSettingsModal);
+
+        document.getElementById('icloud-save-btn').addEventListener('click', saveSnapshotToICloud);
+        document.getElementById('icloud-load-input').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleJSONImport(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+
+        document.getElementById('settings-reset-auto-theme-btn').addEventListener('click', () => {
+          state.themePreference = 'auto';
+          saveState();
+          applyTheme();
+          showToast('Theme set to automatic');
+        });
+
+        document.getElementById('export-json-btn').addEventListener('click', exportJSON);
+        document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+
+        document.getElementById('import-json-input').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handleJSONImport(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+
+        document.getElementById('reset-samples-btn').addEventListener('click', () => {
+          state.subscriptions = getSampleSubscriptions();
+          state.selectedCategory = 'All';
+          saveState();
+          renderAll();
+          closeSettingsModal();
+          showToast('Sample CAD, USD & INR subscriptions restored');
+        });
+
+        document.getElementById('clear-all-btn').addEventListener('click', () => {
+          state.subscriptions = [];
+          saveState();
+          renderAll();
+          closeSettingsModal();
+          showToast('All subscriptions cleared');
+        });
+
+        // Backdrop click dismiss for modals
+        ['sub-modal', 'fx-modal', 'settings-modal', 'delete-modal'].forEach((modalId) => {
+          const el = document.getElementById(modalId);
+          el.addEventListener('click', (e) => {
+            if (e.target === el) {
+              if (modalId === 'delete-modal') {
+                closeDeleteModal();
+              } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+              }
+            }
+          });
+        });
+
+        // Escape key dismisses any open modal
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (!document.getElementById('delete-modal').classList.contains('hidden')) {
+              closeDeleteModal();
+            } else if (!document.getElementById('sub-modal').classList.contains('hidden')) {
+              closeSubModal();
+            } else if (!document.getElementById('fx-modal').classList.contains('hidden')) {
+              closeFxModal();
+            } else if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+              closeSettingsModal();
+            }
+          }
+        });
+      }
+
+      // Initialize App
+      loadState();
+      initColorSwatches();
+      bindEvents();
+      applyTheme();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

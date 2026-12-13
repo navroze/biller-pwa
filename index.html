@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Biller" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Biller — Smart Subscription Radar</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 32px);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 0 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    button.primary {
+      background: var(--accent);
+      color: #062033;
+      border-color: transparent;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    body.light button.danger {
+      color: #b91c1c;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .rates-bar, .sync-bar, .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .rates-bar {
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      margin-top: 10px;
+    }
+
+    .form-grid {
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .sub-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .sub-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .sub-name {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .sub-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+
+    .badge.trial {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--warn);
+    }
+
+    .sub-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      max-width: 380px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Biller</h1>
+        <div class="subtitle">Smart Subscription Radar · CAD Rollups &amp; iCloud JSON Sync</div>
+      </div>
+      <div class="toolbar">
+        <button type="button" id="themeBtn">Toggle Theme</button>
+        <button type="button" id="exportJsonBtn">Export JSON</button>
+        <button type="button" id="importJsonBtn">Import JSON</button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="card">
+        <div class="stat-label">Monthly Total (CAD)</div>
+        <div class="stat-value" id="monthlyCad">$0.00 CAD</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Yearly Total (CAD)</div>
+        <div class="stat-value" id="yearlyCad">$0.00 CAD</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Active Subscriptions</div>
+        <div class="stat-value" id="activeCount">0</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 14px;">
+      <div class="stat-label">Exchange Rates to CAD (1 Unit = X CAD)</div>
+      <div class="rates-bar">
+        <label>CAD Rate <input type="number" step="0.0001" id="rateCAD" value="1" disabled /></label>
+        <label>USD to CAD <input type="number" step="0.0001" id="rateUSD" /></label>
+        <label>EUR to CAD <input type="number" step="0.0001" id="rateEUR" /></label>
+        <label>INR to CAD <input type="number" step="0.0001" id="rateINR" /></label>
+      </div>
+      <div class="status-note" id="syncStatus">Saved locally in browser storage. Export to iCloud Drive/Biller/biller-sync.json to sync across devices.</div>
+    </section>
+
+    <section class="card">
+      <div class="stat-label" style="margin-bottom: 10px;">Add Subscription</div>
+      <form id="subForm" class="form-grid">
+        <label>Service Name <input type="text" id="subName" placeholder="e.g. Cloud Storage" required /></label>
+        <label>Amount <input type="number" step="0.01" min="0" id="subAmount" placeholder="14.99" required /></label>
+        <label>Currency
+          <select id="subCurrency">
+            <option value="CAD">CAD</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+        </label>
+        <label>Billing Cycle
+          <select id="subCycle">
+            <option value="monthly">Monthly</option>
